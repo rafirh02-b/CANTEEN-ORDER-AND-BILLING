@@ -1,26 +1,30 @@
-
 #include <stdio.h>
 #include <string.h>
 
 #define MAX_ITEMS 50
 
-int codes[MAX_ITEMS];
-char names[MAX_ITEMS][30];
-char categories[MAX_ITEMS][10];
-double prices[MAX_ITEMS];
-int quantities[MAX_ITEMS];
+typedef struct
+{
+    int code;
+    char name[30];
+    char category[10];
+    double price;
+    int quantity;
+} Item;
+
+Item items[MAX_ITEMS];
 
 int count = 0;
 
 void showMenu(void);
 void showMainMenu(void);
-void getItemDetails(int code, char name[], char category[], double *price);
-void addItem(int codes[], char names[][30], char categories[][10], double prices[], int quantities[], int *count);
-void removeItem(int codes[], char names[][30], char categories[][10], double prices[], int quantities[], int *count);
-void displayBill(int codes[], char names[][30], double prices[], int quantities[], int count);
-void saveOrder(int codes[], int quantities[], int count);
-void loadOrder(int codes[], char names[][30], char categories[][10], double prices[], int quantities[], int *count);
-double calculateSubtotal(double prices[], int quantities[], int count);
+void getItemDetails(int code, Item *item);
+void addItem(Item items[], int *count);
+void removeItem(Item items[], int *count);
+void displayBill(Item items[], int count);
+void saveOrder(Item items[], int count);
+void loadOrder(Item items[], int *count);
+double calculateSubtotal(Item items[], int count);
 double calculateDiscount(double subtotal);
 double calculateTotal(double subtotal, double discount);
 void takePayment(double total);
@@ -39,23 +43,23 @@ int main(void)
         switch (choice)
         {
             case 1:
-                addItem(codes, names, categories, prices, quantities, &count);
+                addItem(items, &count);
                 break;
 
             case 2:
-                removeItem(codes, names, categories, prices, quantities, &count);
+                removeItem(items, &count);
                 break;
 
             case 3:
-                displayBill(codes, names, prices, quantities, count);
+                displayBill(items, count);
                 break;
 
             case 4:
-                saveOrder(codes, quantities, count);
+                saveOrder(items, count);
                 break;
 
             case 5:
-                loadOrder(codes, names, categories, prices, quantities, &count);
+                loadOrder(items, &count);
                 break;
 
             case 6:
@@ -65,11 +69,11 @@ int main(void)
                     double discount;
                     double total;
 
-                    subtotal = calculateSubtotal(prices, quantities, count);
+                    subtotal = calculateSubtotal(items, count);
                     discount = calculateDiscount(subtotal);
                     total = calculateTotal(subtotal, discount);
 
-                    displayBill(codes, names, prices, quantities, count);
+                    displayBill(items, count);
                     takePayment(total);
                 }
                 else
@@ -126,59 +130,56 @@ void showMainMenu(void)
     printf("============================================\n");
 }
 
-void getItemDetails(int code, char name[], char category[], double *price)
+void getItemDetails(int code, Item *item)
 {
     switch (code)
     {
         case 101:
-            strcpy(name, "Chicken Meal");
-            strcpy(category, "Meal");
-            *price = 180.00;
+            strcpy(item->name, "Chicken Meal");
+            strcpy(item->category, "Meal");
+            item->price = 180.00;
             break;
 
         case 102:
-            strcpy(name, "Beef Burger");
-            strcpy(category, "Meal");
-            *price = 220.00;
+            strcpy(item->name, "Beef Burger");
+            strcpy(item->category, "Meal");
+            item->price = 220.00;
             break;
 
         case 103:
-            strcpy(name, "French Fries");
-            strcpy(category, "Snack");
-            *price = 80.00;
+            strcpy(item->name, "French Fries");
+            strcpy(item->category, "Snack");
+            item->price = 80.00;
             break;
 
         case 104:
-            strcpy(name, "Samosa");
-            strcpy(category, "Snack");
-            *price = 30.00;
+            strcpy(item->name, "Samosa");
+            strcpy(item->category, "Snack");
+            item->price = 30.00;
             break;
 
         case 105:
-            strcpy(name, "Soft Drink");
-            strcpy(category, "Drink");
-            *price = 40.00;
+            strcpy(item->name, "Soft Drink");
+            strcpy(item->category, "Drink");
+            item->price = 40.00;
             break;
 
         case 106:
-            strcpy(name, "Mineral Water");
-            strcpy(category, "Drink");
-            *price = 20.00;
+            strcpy(item->name, "Mineral Water");
+            strcpy(item->category, "Drink");
+            item->price = 20.00;
             break;
 
         default:
-            *price = 0.0;
+            item->price = 0.0;
     }
 }
 
-void addItem(int codes[], char names[][30], char categories[][10], double prices[], int quantities[], int *count)
+void addItem(Item items[], int *count)
 {
     int code;
     int quantity;
-    double price;
-
-    char name[30];
-    char category[10];
+    Item newItem;
 
     if (*count >= MAX_ITEMS)
     {
@@ -191,16 +192,16 @@ void addItem(int codes[], char names[][30], char categories[][10], double prices
     printf("\nEnter item code: ");
     scanf("%d", &code);
 
-    getItemDetails(code, name, category, &price);
+    getItemDetails(code, &newItem);
 
-    if (price == 0)
+    if (newItem.price == 0)
     {
         printf("\nInvalid item code!\n");
         return;
     }
 
-    printf("Selected item: %s\n", name);
-    printf("Item price: %.2f Tk\n", price);
+    printf("Selected item: %s\n", newItem.name);
+    printf("Item price: %.2f Tk\n", newItem.price);
 
     printf("Enter quantity: ");
     scanf("%d", &quantity);
@@ -211,18 +212,17 @@ void addItem(int codes[], char names[][30], char categories[][10], double prices
         return;
     }
 
-    codes[*count] = code;
-    strcpy(names[*count], name);
-    strcpy(categories[*count], category);
-    prices[*count] = price;
-    quantities[*count] = quantity;
+    newItem.code = code;
+    newItem.quantity = quantity;
+
+    items[*count] = newItem;
 
     (*count)++;
 
     printf("\nItem added successfully!\n");
 }
 
-void removeItem(int codes[], char names[][30], char categories[][10], double prices[], int quantities[], int *count)
+void removeItem(Item items[], int *count)
 {
     int line;
     int i;
@@ -233,7 +233,7 @@ void removeItem(int codes[], char names[][30], char categories[][10], double pri
         return;
     }
 
-    displayBill(codes, names, prices, quantities, *count);
+    displayBill(items, *count);
 
     printf("\nEnter line number to remove: ");
     scanf("%d", &line);
@@ -246,11 +246,7 @@ void removeItem(int codes[], char names[][30], char categories[][10], double pri
 
     for (i = line - 1; i < *count - 1; i++)
     {
-        codes[i] = codes[i + 1];
-        strcpy(names[i], names[i + 1]);
-        strcpy(categories[i], categories[i + 1]);
-        prices[i] = prices[i + 1];
-        quantities[i] = quantities[i + 1];
+        items[i] = items[i + 1];
     }
 
     (*count)--;
@@ -258,17 +254,15 @@ void removeItem(int codes[], char names[][30], char categories[][10], double pri
     printf("\nItem removed successfully!\n");
 }
 
-double calculateSubtotal(double prices[], int quantities[], int count)
+double calculateSubtotal(Item items[], int count)
 {
-    int i;
-    double subtotal = 0;
-
-    for (i = 0; i < count; i++)
+    if (count == 0)
     {
-        subtotal = subtotal + prices[i] * quantities[i];
+        return 0;
     }
 
-    return subtotal;
+    return items[count - 1].price * items[count - 1].quantity
+           + calculateSubtotal(items, count - 1);
 }
 
 double calculateDiscount(double subtotal)
@@ -281,7 +275,7 @@ double calculateTotal(double subtotal, double discount)
     return subtotal - discount;
 }
 
-void displayBill(int codes[], char names[][30], double prices[], int quantities[], int count)
+void displayBill(Item items[], int count)
 {
     int i;
     double subtotal;
@@ -306,11 +300,14 @@ void displayBill(int codes[], char names[][30], double prices[], int quantities[
     for (i = 0; i < count; i++)
     {
         printf("%-6d%-20s%8.2f%8d%12.2f\n",
-               codes[i], names[i], prices[i], quantities[i],
-               prices[i] * quantities[i]);
+               items[i].code,
+               items[i].name,
+               items[i].price,
+               items[i].quantity,
+               items[i].price * items[i].quantity);
     }
 
-    subtotal = calculateSubtotal(prices, quantities, count);
+    subtotal = calculateSubtotal(items, count);
     discount = calculateDiscount(subtotal);
     total = calculateTotal(subtotal, discount);
 
@@ -323,7 +320,7 @@ void displayBill(int codes[], char names[][30], double prices[], int quantities[
     printf("============================================================\n");
 }
 
-void saveOrder(int codes[], int quantities[], int count)
+void saveOrder(Item items[], int count)
 {
     int i;
     FILE *file;
@@ -338,7 +335,9 @@ void saveOrder(int codes[], int quantities[], int count)
 
     for (i = 0; i < count; i++)
     {
-        fprintf(file, "%d %d\n", codes[i], quantities[i]);
+        fprintf(file, "%d %d\n",
+                items[i].code,
+                items[i].quantity);
     }
 
     fclose(file);
@@ -346,15 +345,14 @@ void saveOrder(int codes[], int quantities[], int count)
     printf("\nOrder saved successfully!\n");
 }
 
-void loadOrder(int codes[], char names[][30], char categories[][10], double prices[], int quantities[], int *count)
+void loadOrder(Item items[], int *count)
 {
     int code;
     int quantity;
-    double price;
+    int loaded = 0;
+    Item newItem;
 
     FILE *file;
-    char name[30];
-    char category[10];
 
     file = fopen("canteen_order.txt", "r");
 
@@ -373,24 +371,24 @@ void loadOrder(int codes[], char names[][30], char categories[][10], double pric
             break;
         }
 
-        getItemDetails(code, name, category, &price);
+        getItemDetails(code, &newItem);
 
-        if (price > 0 && quantity > 0)
+        if (newItem.price > 0 && quantity > 0)
         {
-            codes[*count] = code;
-            strcpy(names[*count], name);
-            strcpy(categories[*count], category);
-            prices[*count] = price;
-            quantities[*count] = quantity;
+            newItem.code = code;
+            newItem.quantity = quantity;
+
+            items[*count] = newItem;
 
             (*count)++;
+            loaded++;
         }
     }
 
     fclose(file);
 
     printf("\nOrder loaded successfully!\n");
-    printf("Total order lines loaded: %d\n", *count);
+    printf("Total order lines loaded: %d\n", loaded);
 }
 
 void takePayment(double total)
@@ -426,4 +424,3 @@ void takePayment(double total)
     printf("Please visit again.\n");
     printf("============================================\n");
 }
-
